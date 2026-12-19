@@ -13,6 +13,10 @@ export interface LaunchOpts {
 
 export function buildLaunchArgs(o: LaunchOpts): string[] {
   const args = ["-novid"];
+  // On slow map loads (first-time shader/terrain cache compile) the tools stall
+  // monitor pops a hidden "Stall Detected" dialog that blocks the client render
+  // thread. The TTY-less MCP flow cannot click it, so keep the monitor disabled.
+  args.push("-disable_stall_monitor");
   if (o.tools !== false) args.push("-tools");
   args.push("-addon", o.addon);
   if (o.console !== false) args.push("-console");

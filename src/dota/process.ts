@@ -23,7 +23,9 @@ export function run(exe: string, args: string[], opts: RunOptions = {}): Promise
   const command = quoteCommand(exe, args);
 
   return new Promise((resolve) => {
-    const child = spawn(exe, args, { cwd, windowsHide: true });
+    // Node 20+ on Windows refuses to spawn .cmd/.bat shims (npm.cmd) without a shell.
+    const needsShell = process.platform === "win32" && /\.(cmd|bat)$/i.test(exe);
+    const child = spawn(exe, args, { cwd, windowsHide: true, shell: needsShell });
     let stdout = "";
     let stderr = "";
     let timedOut = false;
